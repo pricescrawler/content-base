@@ -26,7 +26,7 @@
         <java.version>25</java.version>
         <lombok.version>1.18.48</lombok.version>
         <springdoc.version>3.2.0</springdoc.version>
-        <spring-ai.version>2.0.2</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
     </properties>
 
     <dependencyManagement>
