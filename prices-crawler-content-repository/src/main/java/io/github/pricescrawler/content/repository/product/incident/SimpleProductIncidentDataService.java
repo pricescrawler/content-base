@@ -29,6 +29,8 @@ public class SimpleProductIncidentDataService implements ProductIncidentDataServ
     @Override
     public Mono<Void> saveIncident(ProductHistoryDao product, ProductDto lastProduct, String query) {
         return productIncidentDataRepository.findById(product.getId())
+                // A closed incident is never looked at again: a new mismatch starts a fresh one.
+                .filter(incident -> !incident.isClosed())
                 .flatMap(incident -> {
                     var lastStoredPrice = incident.getProducts().getLast();
                     return catalogDataService.findLocaleById(IdUtils.extractLocaleFromKey(lastStoredPrice.getId()))
@@ -92,9 +94,14 @@ public class SimpleProductIncidentDataService implements ProductIncidentDataServ
                     for (var incident : productIncident.getProducts()) {
                         product.updateFromProduct(incident);
                         ProductUtils.addPrice(product, new PriceDao(incident), timezone);
-                        product.setSearchTerms(ProductUtils.parseSearchTerms(product.getSearchTerms(), null,
-                                productDataConfig.getSearchTermsLimit()));
                         product.setEanUpcList(ProductUtils.parseEanUpcList(product.getEanUpcList(), incident.getEanUpcList()));
+                    }
+
+                    if (productIncident.getSearchTerms() != null) {
+                        for (var term : productIncident.getSearchTerms()) {
+                            product.setSearchTerms(ProductUtils.parseSearchTerms(product.getSearchTerms(), term,
+                                    productDataConfig.getSearchTermsLimit()));
+                        }
                     }
 
                     return productHistoryDataRepository.save(product)
