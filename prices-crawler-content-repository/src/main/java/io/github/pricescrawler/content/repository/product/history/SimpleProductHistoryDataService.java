@@ -88,6 +88,9 @@ public class SimpleProductHistoryDataService implements ProductHistoryDataServic
         return catalogDataService.findLocaleById(product.getLocale())
                 .map(locale -> {
                     ProductUtils.addPrice(product, new PriceDao(lastProduct), locale.getTimezone());
+                    if (lastProduct.getProductUrl() != null && !lastProduct.getProductUrl().isBlank()) {
+                        product.setProductUrl(lastProduct.getProductUrl());
+                    }
                     product.setEanUpcList(ProductUtils.parseEanUpcList(product.getEanUpcList(), lastProduct.getEanUpcList()));
 
                     if (productDataConfig.isHintsEnabled()) {
@@ -111,9 +114,9 @@ public class SimpleProductHistoryDataService implements ProductHistoryDataServic
             return true;
         }
 
+        // The URL is left out: stores change slugs and categories, the reference identifies the product.
         return (product.getName() == null || product.getName().equalsIgnoreCase(lastProduct.getName())) &&
                 (product.getBrand() == null || product.getBrand().equalsIgnoreCase(lastProduct.getBrand())) &&
-                (product.getProductUrl() == null || product.getProductUrl().equalsIgnoreCase(lastProduct.getProductUrl())) &&
                 (product.getDescription() == null || product.getDescription().equalsIgnoreCase(lastProduct.getDescription())) &&
                 (product.getEanUpcList() == null || lastProduct.getEanUpcList() == null || new HashSet<>(product.getEanUpcList()).containsAll(lastProduct.getEanUpcList()));
     }
