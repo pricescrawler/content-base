@@ -1,6 +1,7 @@
 package io.github.pricescrawler.content.common.dao.product;
 
 import io.github.pricescrawler.content.common.dto.product.ProductDto;
+import io.github.pricescrawler.content.common.util.PriceUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -49,6 +50,18 @@ public class PriceDao {
         this.pricePerQuantityUnit = product.getPricePerQuantityUnit();
         this.quantity = product.getQuantity();
         this.date = product.getDate();
+    }
+
+    /**
+     * False when the store shows no price, e.g. a product out of stock or a recipe.
+     */
+    public boolean hasPrice() {
+        return isPositive(regularPrice) || isPositive(campaignPrice);
+    }
+
+    private static boolean isPositive(String displayPrice) {
+        var value = PriceUtils.parseValue(displayPrice);
+        return value != null && value.signum() > 0;
     }
 
     /**

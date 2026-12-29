@@ -63,6 +63,17 @@ class ProductIncidentFlowTest {
     }
 
     @Test
+    void newProductIsOnlyStoredWithAPrice() {
+        when(histories.findById(ID)).thenReturn(Mono.empty());
+
+        historyService.saveSearchResult(search(product("https://store.pt/x", "", "2026-12-20T10:00:00Z")), "milk").block();
+        verify(histories, never()).save(any());
+
+        historyService.saveSearchResult(search(product("https://store.pt/x", "1,00 €", "2026-12-20T10:00:00Z")), "milk").block();
+        verify(histories).save(any());
+    }
+
+    @Test
     void mismatchAfterAClosedIncidentStartsANewOne() {
         var closed = ProductIncidentDao.builder().id(ID)
                 .products(new ArrayList<>(List.of(product("https://store.pt/x", "1,00 €", "2026-11-01T10:00:00Z"))))
