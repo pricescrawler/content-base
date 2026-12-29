@@ -45,10 +45,15 @@ public class ProductUtils {
 
     /**
      * Appends the price only when it differs from the last stored one, and at most once a
-     * day, so a product seen every day at the same price keeps a single entry.
+     * day, so a product seen every day at the same price keeps a single entry. An entry
+     * without a price is never stored.
      */
     public static List<PriceDao> parsePricesHistory(List<PriceDao> storedPrices, PriceDao priceDao, String timezone) {
         try {
+            if (!priceDao.hasPrice()) {
+                return storedPrices;
+            }
+
             if (storedPrices == null || storedPrices.isEmpty()) {
                 return new ArrayList<>(List.of(priceDao));
             }

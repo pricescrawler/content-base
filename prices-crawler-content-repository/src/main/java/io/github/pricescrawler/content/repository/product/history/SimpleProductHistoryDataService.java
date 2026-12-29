@@ -72,8 +72,13 @@ public class SimpleProductHistoryDataService implements ProductHistoryDataServic
     }
 
     private Mono<Void> createProductData(String locale, String catalog, ProductDto product, String query) {
-        var productData = new ProductHistoryDao(locale, catalog, product);
         var price = new PriceDao(product);
+
+        if (!price.hasPrice()) {
+            return Mono.empty();
+        }
+
+        var productData = new ProductHistoryDao(locale, catalog, product);
         productData.setPrices(new ArrayList<>(List.of(price)));
         productData.setLastSeen(price.getDate());
 

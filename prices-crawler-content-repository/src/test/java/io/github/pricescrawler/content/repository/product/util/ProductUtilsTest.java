@@ -50,6 +50,28 @@ class ProductUtilsTest {
     }
 
     @Test
+    void aMissingPriceIsNotStoredButTheProductWasSeen() {
+        var product = ProductHistoryDao.builder()
+                .prices(new ArrayList<>(List.of(price("1,20 €", "2026-10-01T10:00:00Z"))))
+                .build();
+
+        ProductUtils.addPrice(product, price(null, "2026-10-05T10:00:00Z"), TIMEZONE);
+        ProductUtils.addPrice(product, price("", "2026-10-06T10:00:00Z"), TIMEZONE);
+        ProductUtils.addPrice(product, price("0,00 €", "2026-10-07T10:00:00Z"), TIMEZONE);
+
+        assertEquals(1, product.getPrices().size());
+        assertEquals("2026-10-07T10:00:00Z", product.getLastSeen());
+    }
+
+    @Test
+    void aCampaignPriceAloneIsStored() {
+        var onlyCampaign = price("", "2026-10-05T10:00:00Z");
+        onlyCampaign.setCampaignPrice("0,99 €");
+
+        assertEquals(1, ProductUtils.parsePricesHistory(List.of(), onlyCampaign, TIMEZONE).size());
+    }
+
+    @Test
     void startsTheHistoryWhenEmpty() {
         assertEquals(1, ProductUtils.parsePricesHistory(null, price("1,20 €", "2026-10-01T10:00:00Z"), TIMEZONE).size());
         assertEquals(1, ProductUtils.parsePricesHistory(List.of(), price("1,20 €", "2026-10-01T10:00:00Z"), TIMEZONE).size());
